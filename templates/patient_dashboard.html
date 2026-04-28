@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html class="light" lang="hi">
+<html class="light" lang="or">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>SereneCare | Patient Dashboard</title>
+<title>SereneCare | ରୋଗୀ ଡ୍ୟାଶବୋର୍ଡ</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script>
   tailwind.config = {
@@ -32,7 +32,7 @@
 <style>
   body { font-family:'Lexend',sans-serif; }
   .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
-  .deva { font-family:'Noto Sans Devanagari','Lexend',sans-serif; }
+  .oriya { font-family:'Noto Sans Oriya','Lexend',sans-serif; }
   .pulse { animation:pulseA 2s cubic-bezier(.4,0,.6,1) infinite; }
   @keyframes pulseA { 0%,100%{opacity:1} 50%{opacity:.4} }
   .pulse-ring { animation:pulseRing 1.8s ease infinite; }
@@ -52,10 +52,19 @@
   .reminder-card { transition:all .2s cubic-bezier(.22,1,.36,1); cursor:pointer; }
   .reminder-card:hover { transform:translateY(-2px); box-shadow:0 12px 32px -8px rgba(0,0,0,.1); }
   ::-webkit-scrollbar{width:3px} ::-webkit-scrollbar-thumb{background:#b3b2ae;border-radius:9px}
+  .toast-in { animation:toastIn .35s cubic-bezier(.22,1,.36,1); }
+  @keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:none} }
+  .slide-in { animation:slideIn .3s cubic-bezier(.22,1,.36,1); }
+  @keyframes slideIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  #sos-overlay { transition: opacity 0.3s; }
+  .mic-active { background: linear-gradient(135deg, #605890, #a78bfa) !important; }
 </style>
 </head>
 
 <body class="bg-background text-on-surface min-h-screen">
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toast-container" class="fixed top-24 right-4 z-[500] flex flex-col gap-2 w-80 pointer-events-none"></div>
 
 <!-- ===== SOS FULLSCREEN OVERLAY ===== -->
 <div id="sos-overlay" class="fixed inset-0 z-[400] bg-error flex flex-col items-center justify-center gap-6 hidden">
@@ -63,17 +72,17 @@
     <span class="material-symbols-outlined text-white" style="font-size:56px;font-variation-settings:'FILL' 1;">emergency</span>
   </div>
   <div class="text-center px-8">
-    <p class="text-4xl font-black text-white deva mb-1">SOS भेज दिया!</p>
+    <p class="text-4xl font-black text-white oriya mb-1">SOS ପଠାଯାଇଛି!</p>
     <p class="text-3xl font-black text-white mb-3">SOS Sent!</p>
-    <p class="text-xl text-white/80 deva" id="sos-caregiver-msg">Sarah को सूचित किया जा रहा है…</p>
+    <p class="text-xl text-white/80 oriya" id="sos-caregiver-msg">ଯତ୍ନ ନେଉଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ସୂଚନା ଦିଆଯାଉଛି…</p>
     <p class="text-lg text-white/70">Your caregiver has been alerted.</p>
   </div>
   <div class="flex items-center gap-3 bg-white/15 rounded-full px-8 py-4 mt-2">
     <span class="w-3 h-3 bg-white rounded-full pulse"></span>
     <span class="text-white font-bold text-lg">Connecting to caregiver…</span>
   </div>
-  <button onclick="closeSOS()" class="mt-4 bg-white/20 hover:bg-white/30 text-white font-bold px-10 py-4 rounded-full text-lg transition-all active:scale-95 deva">
-    मैं ठीक हूँ — I'm OK / Cancel
+  <button onclick="closeSOS()" class="mt-4 bg-white/20 hover:bg-white/30 text-white font-bold px-10 py-4 rounded-full text-lg transition-all active:scale-95 oriya">
+    ମୁଁ ଠିକ୍ ଅଛି — I'm OK / Cancel
   </button>
 </div>
 
@@ -85,16 +94,14 @@
     </div>
     <div>
       <h1 class="text-xl font-black text-primary leading-none">SereneCare</h1>
-      <p class="text-xs text-on-surface-variant font-medium deva" id="hdr-hindi-greeting">नमस्ते!</p>
+      <p class="text-xs text-on-surface-variant font-medium oriya" id="hdr-oriya-greeting">ନମସ୍କାର!</p>
     </div>
   </div>
   <div class="flex items-center gap-3">
-    <!-- Monitoring badge -->
     <div class="flex items-center gap-2 bg-green-50 border border-green-200 rounded-full px-4 py-2">
       <span class="w-2 h-2 bg-green-500 rounded-full pulse"></span>
       <span class="text-sm font-bold text-green-700">Being Monitored</span>
     </div>
-    <!-- Patient avatar -->
     <div class="w-11 h-11 rounded-full bg-primary-container flex items-center justify-center font-black text-primary text-lg" id="hdr-avatar">?</div>
   </div>
 </header>
@@ -107,17 +114,17 @@
     <h1 class="text-3xl md:text-5xl font-black text-on-surface tracking-tight leading-tight">
       Good morning, <span id="patient-name-greeting" class="text-primary">Friend</span>.
     </h1>
-    <p class="text-xl text-on-surface-variant font-medium deva mt-1" id="patient-hindi-sub">आज का दिन अच्छा रहे।</p>
+    <p class="text-xl text-on-surface-variant font-medium oriya mt-1" id="patient-oriya-sub">ଆଜିର ଦିନ ଭଲ କଟୁ।</p>
   </section>
 
-  <!-- MONITORING NOTICE (replaces camera) -->
+  <!-- MONITORING NOTICE -->
   <div class="bg-primary-container/20 border border-primary/15 rounded-xl p-5 mb-6 flex items-center gap-4 fade-up">
     <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center flex-shrink-0 shadow">
       <span class="material-symbols-outlined text-white text-2xl" style="font-variation-settings:'FILL' 1;">videocam</span>
     </div>
     <div>
       <p class="font-bold text-on-primary-container text-base">You are being monitored for your safety.</p>
-      <p class="text-sm deva text-on-primary-container/70 mt-0.5">आपकी सुरक्षा के लिए आपकी निगरानी की जा रही है।</p>
+      <p class="text-sm oriya text-on-primary-container/70 mt-0.5">ଆପଣଙ୍କ ସୁରକ୍ଷା ପାଇଁ ନଜର ରଖାଯାଉଛି।</p>
     </div>
     <div class="ml-auto flex items-center gap-2 flex-shrink-0">
       <span class="w-2 h-2 bg-green-500 rounded-full pulse"></span>
@@ -131,21 +138,20 @@
     <div class="lg:col-span-8 space-y-6">
 
       <!-- AI CONVERSATION -->
-      <div class="bg-white rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] overflow-hidden border border-outline-variant/10 flex flex-col" style="height:460px">
+      <div class="bg-white rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.08)] overflow-hidden border border-outline-variant/10 flex flex-col" style="height:480px">
         <div class="p-5 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/10">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 bg-primary rounded-full flex items-center justify-center shadow">
               <span class="material-symbols-outlined text-white" style="font-variation-settings:'FILL' 1;">smart_toy</span>
             </div>
             <div>
-              <h3 class="font-bold text-on-surface text-base">Serene AI — सेरेन साथी</h3>
+              <h3 class="font-bold text-on-surface text-base">Serene AI — ସେରେନ ସାଥୀ</h3>
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 bg-green-500 rounded-full" id="ai-dot"></span>
                 <span class="text-xs font-bold text-green-600 uppercase tracking-widest" id="ai-lbl">Active & Ready</span>
               </div>
             </div>
           </div>
-          <!-- wave bars (show when speaking) -->
           <div id="ai-wave" class="hidden items-center gap-0.5 h-6">
             <div class="w-1 h-3 bg-primary rounded-full wave-bar" style="animation-delay:0s"></div>
             <div class="w-1 h-5 bg-primary rounded-full wave-bar" style="animation-delay:.1s"></div>
@@ -165,12 +171,15 @@
             <p class="text-xs font-bold text-on-secondary-container uppercase tracking-wider mb-0.5">Message from <span id="cg-name-lbl">Caregiver</span></p>
             <p class="text-sm font-semibold text-on-secondary-container" id="cg-msg-text">—</p>
           </div>
+          <button onclick="document.getElementById('cg-msg-banner').classList.add('hidden')" class="ml-auto text-on-secondary-container/50 hover:text-on-secondary-container">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
         </div>
 
         <!-- Input -->
         <div class="p-4 bg-surface-container-low/60 border-t border-outline-variant/10">
           <div class="flex gap-3 items-center">
-            <input id="chat-inp" type="text" placeholder="Type or speak… / बोलें या लिखें…"
+            <input id="chat-inp" type="text" placeholder="ଟାଇପ୍ କରନ୍ତୁ ବା ବୋଲନ୍ତୁ…"
               class="flex-1 bg-surface-container-lowest border-none py-4 px-5 rounded-full text-base shadow-inner focus:ring-2 focus:ring-primary/20 outline-none"
               onkeydown="if(event.key==='Enter')sendChat()"/>
             <button onclick="triggerVoice()" id="mic-btn"
@@ -182,12 +191,12 @@
               <span class="material-symbols-outlined">send</span>
             </button>
           </div>
-          <!-- Hindi quick chips -->
+          <!-- Odia quick chips -->
           <div class="flex flex-wrap gap-2 mt-3">
-            <button onclick="doCmd('मदद चाहिए')" class="text-sm deva font-semibold bg-error/10 text-error border border-error/20 px-4 py-2 rounded-full hover:bg-error/20 transition-all active:scale-95">🆘 मदद चाहिए</button>
-            <button onclick="doCmd('पानी चाहिए')" class="text-sm deva font-semibold bg-primary-container/30 text-on-primary-container border border-primary/10 px-4 py-2 rounded-full hover:bg-primary-container/50 transition-all active:scale-95">💧 पानी चाहिए</button>
-            <button onclick="doCmd('दवाई')" class="text-sm deva font-semibold bg-secondary-container text-on-secondary-container border border-secondary/10 px-4 py-2 rounded-full hover:bg-secondary-container/70 transition-all active:scale-95">💊 दवाई</button>
-            <button onclick="doCmd('ठीक हूँ')" class="text-sm deva font-semibold bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-full hover:bg-green-100 transition-all active:scale-95">✅ ठीक हूँ</button>
+            <button onclick="doCmd('ସାହାଯ୍ୟ ଦରକାର')" class="text-sm oriya font-semibold bg-error/10 text-error border border-error/20 px-4 py-2 rounded-full hover:bg-error/20 transition-all active:scale-95">🆘 ସାହାଯ୍ୟ ଦରକାର</button>
+            <button onclick="doCmd('ପାଣି ଦରକାର')" class="text-sm oriya font-semibold bg-primary-container/30 text-on-primary-container border border-primary/10 px-4 py-2 rounded-full hover:bg-primary-container/50 transition-all active:scale-95">💧 ପାଣି ଦରକାର</button>
+            <button onclick="doCmd('ଔଷଧ')" class="text-sm oriya font-semibold bg-secondary-container text-on-secondary-container border border-secondary/10 px-4 py-2 rounded-full hover:bg-secondary-container/70 transition-all active:scale-95">💊 ଔଷଧ</button>
+            <button onclick="doCmd('ଭଲ ଅଛି')" class="text-sm oriya font-semibold bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-full hover:bg-green-100 transition-all active:scale-95">✅ ଭଲ ଅଛି</button>
           </div>
         </div>
       </div>
@@ -197,11 +206,29 @@
         <div class="flex justify-between items-center mb-5">
           <h2 class="text-xl font-bold text-on-surface flex items-center gap-2">
             <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">event_note</span>
-            Today's Schedule
+            Today's Schedule — <span class="oriya text-on-surface-variant font-medium text-base">ଆଜିର କାର୍ଯ୍ୟସୂଚୀ</span>
           </h2>
-          <span class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-full text-sm font-bold" id="tasks-left">3 Tasks</span>
+          <span class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-full text-sm font-bold" id="tasks-left">4 Tasks</span>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="reminders-grid"></div>
+      </div>
+
+      <!-- ALERT LOG (visible to patient) -->
+      <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-outline-variant/10">
+        <div class="px-5 py-4 bg-surface-container-low flex items-center justify-between border-b border-outline-variant/10">
+          <h2 class="text-base font-bold text-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">notifications_active</span>
+            ଆଜିର ସୂଚନା — Today's Alerts
+          </h2>
+          <span class="bg-error/10 text-error text-xs font-black px-3 py-1 rounded-full" id="alert-count-badge">0</span>
+        </div>
+        <div class="max-h-48 overflow-y-auto divide-y divide-outline-variant/10" id="patient-alert-feed">
+          <div class="p-6 text-center text-on-surface-variant">
+            <span class="material-symbols-outlined text-3xl opacity-20 block mb-1">check_circle</span>
+            <p class="text-sm oriya font-medium">ସବୁ ଠିକ ଅଛି</p>
+            <p class="text-xs text-on-surface-variant mt-0.5">No alerts — everything is fine</p>
+          </div>
+        </div>
       </div>
 
     </div>
@@ -211,25 +238,26 @@
 
       <!-- SOS BUTTON -->
       <div class="bg-error/5 border-2 border-error/10 rounded-xl p-6 text-center">
-        <h2 class="text-xl font-bold text-on-error-container mb-1 deva">तत्काल सहायता?</h2>
+        <h2 class="text-xl font-bold text-on-error-container mb-1 oriya">ତୁରନ୍ତ ସାହାଯ୍ୟ?</h2>
         <h2 class="text-base font-bold text-on-error-container mb-5">Need Immediate Help?</h2>
-        <div class="relative flex justify-center mb-5">
-          <div class="absolute w-44 h-44 rounded-full border-4 border-error/15 pulse-ring"></div>
-          <div class="absolute w-36 h-36 rounded-full border-4 border-error/25 pulse-ring" style="animation-delay:.4s"></div>
+        <div class="relative flex justify-center mb-5" style="height:176px">
+          <div class="absolute w-44 h-44 rounded-full border-4 border-error/15 pulse-ring" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+          <div class="absolute w-36 h-36 rounded-full border-4 border-error/25 pulse-ring" style="top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:.4s"></div>
           <button id="sos-btn" onclick="triggerSOS()"
-            class="sos-btn relative w-28 h-28 bg-gradient-to-br from-error to-[#67040d] text-white rounded-full flex flex-col items-center justify-center gap-1 shadow-2xl shadow-error/40 z-10 hover:scale-105">
+            class="sos-btn absolute w-28 h-28 bg-gradient-to-br from-error to-[#67040d] text-white rounded-full flex flex-col items-center justify-center gap-1 shadow-2xl shadow-error/40 z-10 hover:scale-105"
+            style="top:50%;left:50%;transform:translate(-50%,-50%)">
             <span class="material-symbols-outlined text-5xl" style="font-variation-settings:'FILL' 1;">sos</span>
             <span class="text-sm font-black">HELP!</span>
           </button>
         </div>
-        <p class="text-sm font-bold text-on-error-container/60 deva">आपका देखभालकर्ता तुरंत सूचित होगा</p>
+        <p class="text-sm font-bold text-on-error-container/60 oriya mt-2">ଆପଣଙ୍କ ଯତ୍ନ ନେଉଥିବା ବ୍ୟକ୍ତି ତୁରନ୍ତ ଜାଣିବେ</p>
         <p class="text-xs text-on-error-container/50 mt-1">Caregiver alerted immediately</p>
       </div>
 
       <!-- QUICK HELP -->
       <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-outline-variant/10">
         <div class="px-5 py-4 bg-surface-container-low border-b border-outline-variant/10">
-          <h2 class="text-base font-bold text-on-surface deva">त्वरित सहायता • Quick Help</h2>
+          <h2 class="text-base font-bold text-on-surface oriya">ତ୍ବରିତ ସାହାଯ୍ୟ • Quick Help</h2>
         </div>
         <div class="p-4 space-y-3">
           <button onclick="quickAction('call')"
@@ -239,7 +267,7 @@
             </div>
             <div>
               <p class="text-base font-black leading-tight">Call Caregiver</p>
-              <p class="text-sm deva text-on-primary-container/70">देखभालकर्ता को कॉल करें</p>
+              <p class="text-sm oriya text-on-primary-container/70">ଯତ୍ନ ନେଉଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ଫୋନ୍ କରନ୍ତୁ</p>
             </div>
           </button>
           <button onclick="quickAction('help')"
@@ -249,7 +277,7 @@
             </div>
             <div>
               <p class="text-base font-black leading-tight">Need Help</p>
-              <p class="text-sm deva text-on-secondary-container/70">मुझे मदद चाहिए</p>
+              <p class="text-sm oriya text-on-secondary-container/70">ମୋତେ ସାହାଯ୍ୟ ଦରକାର</p>
             </div>
           </button>
           <button onclick="quickAction('fine')"
@@ -259,16 +287,16 @@
             </div>
             <div>
               <p class="text-base font-black leading-tight">I'm Fine ✓</p>
-              <p class="text-sm deva text-green-700">मैं ठीक हूँ</p>
+              <p class="text-sm oriya text-green-700">ମୁଁ ଭଲ ଅଛି</p>
             </div>
           </button>
         </div>
       </div>
 
-      <!-- VOICE COMMAND PANEL — full Hindi STT -->
+      <!-- ODIA VOICE COMMAND PANEL -->
       <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-outline-variant/10">
         <div class="px-5 py-4 bg-surface-container-low border-b border-outline-variant/10 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-on-surface deva">आवाज़ से बात करें • Voice Interaction</h2>
+          <h2 class="text-sm font-bold text-on-surface oriya">କଣ୍ଠ ସ୍ୱରରେ କଥା ହୁଅନ୍ତୁ • Voice</h2>
           <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full" id="stt-dot" style="background:#b3b2ae"></span>
             <span class="text-[10px] font-bold uppercase tracking-widest" id="stt-lbl" style="color:#5f5f5c">Ready</span>
@@ -286,14 +314,13 @@
             </button>
           </div>
 
-          <!-- Status text -->
-          <p class="text-center text-base font-semibold text-on-surface-variant deva mb-0.5" id="v-hint-hi">बोलने के लिए दबाएँ</p>
-          <p class="text-center text-sm text-primary font-bold mb-4" id="v-hint-en">Tap to speak in Hindi</p>
+          <p class="text-center text-base font-semibold text-on-surface-variant oriya mb-0.5" id="v-hint-or">କଥା କହିବାକୁ ଦବାନ୍ତୁ</p>
+          <p class="text-center text-sm text-primary font-bold mb-4" id="v-hint-en">Tap to speak in Odia</p>
 
           <!-- Live transcript box -->
           <div id="transcript-box" class="hidden bg-surface-container-low border border-outline-variant/20 rounded-xl p-4 mb-3">
-            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1 deva">आपने कहा:</p>
-            <p class="text-base font-semibold text-on-surface deva" id="transcript-live">…</p>
+            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider mb-1 oriya">ଆପଣ କହିଲେ:</p>
+            <p class="text-base font-semibold text-on-surface oriya" id="transcript-live">…</p>
           </div>
 
           <!-- AI response box -->
@@ -302,8 +329,7 @@
               <div class="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
                 <span class="material-symbols-outlined text-white text-xs" style="font-variation-settings:'FILL' 1;">smart_toy</span>
               </div>
-              <p class="text-[10px] font-bold text-primary uppercase tracking-wider">Serene AI कह रहा है:</p>
-              <!-- mini wave bars -->
+              <p class="text-[10px] font-bold text-primary uppercase tracking-wider">Serene AI କହୁଛି:</p>
               <div id="resp-wave" class="hidden items-center gap-0.5 ml-auto h-4">
                 <div class="w-0.5 h-2 bg-primary rounded-full wave-bar" style="animation-delay:0s"></div>
                 <div class="w-0.5 h-3 bg-primary rounded-full wave-bar" style="animation-delay:.1s"></div>
@@ -312,12 +338,11 @@
                 <div class="w-0.5 h-2 bg-primary rounded-full wave-bar" style="animation-delay:.15s"></div>
               </div>
             </div>
-            <p class="text-base font-semibold text-on-primary-container deva leading-relaxed" id="response-hi">—</p>
+            <p class="text-base font-semibold text-on-primary-container oriya leading-relaxed" id="response-or">—</p>
             <p class="text-sm text-on-primary-container/70 mt-1" id="response-en"></p>
           </div>
 
-          <!-- Language note -->
-          <p class="text-center text-[11px] text-on-surface-variant mt-3 deva">हिंदी में बोलें — Speak in Hindi</p>
+          <p class="text-center text-[11px] text-on-surface-variant mt-3 oriya">ଓଡ଼ିଆ ଭାଷାରେ କଥା ହୁଅନ୍ତୁ — Speak in Odia</p>
         </div>
       </div>
 
@@ -327,7 +352,7 @@
 
 <!-- Mobile bottom nav -->
 <nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-5 pt-3 md:hidden bg-white/80 backdrop-blur-lg rounded-t-[2.5rem] shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.12)]">
-  <a class="flex flex-col items-center bg-cyan-600 text-white rounded-[2rem] px-5 py-2" href="/patient"><span class="material-symbols-outlined text-xl">home</span><span class="text-xs mt-0.5">Home</span></a>
+  <a class="flex flex-col items-center bg-cyan-600 text-white rounded-[2rem] px-5 py-2" href="#"><span class="material-symbols-outlined text-xl">home</span><span class="text-xs mt-0.5">Home</span></a>
   <a class="flex flex-col items-center text-slate-500 px-4 py-2" href="#"><span class="material-symbols-outlined text-xl">smart_toy</span><span class="text-xs mt-0.5">AI Chat</span></a>
   <button onclick="triggerSOS()" class="flex flex-col items-center text-error px-4 py-2">
     <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;">sos</span>
@@ -337,184 +362,239 @@
 </nav>
 
 <script>
-/* ===== USER DATA ===== */
-const U = JSON.parse(localStorage.getItem('serenecare_user') || '{}');
-const patientName   = U.patientName   || 'Friend';
+/* ===================================================
+   USER DATA — fallback to demo if no localStorage
+=================================================== */
+const U = (() => {
+  try { return JSON.parse(localStorage.getItem('serenecare_user') || '{}'); } catch(e) { return {}; }
+})();
+const patientName   = U.patientName   || 'ଅଜ୍ଞାତ';
 const patientAge    = U.patientAge    || '';
-const caregiverName = U.caregiverName || 'Caregiver';
+const caregiverName = U.caregiverName || 'ଯତ୍ନ ନେଉଥିବା ବ୍ୟକ୍ତି';
 
 function initUI() {
   document.getElementById('patient-name-greeting').textContent = patientName;
-  document.getElementById('patient-hindi-sub').textContent = `${patientName} जी, आज का दिन अच्छा रहे।`;
-  document.getElementById('hdr-hindi-greeting').textContent = `नमस्ते, ${patientName} जी!`;
-  document.getElementById('hdr-avatar').textContent = patientName.charAt(0).toUpperCase();
-  document.getElementById('sos-caregiver-msg').textContent = `${caregiverName} को सूचित किया जा रहा है…`;
-  document.getElementById('cg-name-lbl').textContent = caregiverName;
+  document.getElementById('patient-oriya-sub').textContent     = `${patientName} ଜୀ, ଆଜିର ଦିନ ଭଲ କଟୁ।`;
+  document.getElementById('hdr-oriya-greeting').textContent    = `ନମସ୍କାର, ${patientName} ଜୀ!`;
+  document.getElementById('hdr-avatar').textContent            = patientName.charAt(0).toUpperCase();
+  document.getElementById('sos-caregiver-msg').textContent     = `${caregiverName} ଙ୍କୁ ସୂଚନା ଦିଆଯାଉଛି…`;
+  document.getElementById('cg-name-lbl').textContent           = caregiverName;
 }
 initUI();
 
-/* ===== SOCKET ===== */
-const socket = io();
-socket.on('connect',           () => setAI('ready'));
-socket.on('disconnect',        () => setAI('offline'));
-socket.on('caregiver_message', m  => showCaregiverMsg(m));
+/* ===================================================
+   SOCKET.IO — graceful fallback if server absent
+=================================================== */
+let socket = null;
+try {
+  socket = io({ reconnectionAttempts: 3, timeout: 3000 });
+  socket.on('connect',           () => { console.log('[Socket] Connected'); setAI('ready'); });
+  socket.on('disconnect',        () => setAI('offline'));
+  socket.on('caregiver_message', m  => showCaregiverMsg(m));
+  socket.on('connect_error',     () => { /* silently ignore in standalone mode */ });
+} catch(e) { console.warn('[Socket] Not available — running standalone'); }
 
-/* ===== INIT CHAT ===== */
+function emitSafe(evt, data) {
+  if (socket && socket.connected) socket.emit(evt, data);
+}
+function fetchSafe(url, opts) {
+  return fetch(url, opts).catch(() => Promise.resolve({ ok: false }));
+}
+
+/* ===================================================
+   INIT CHAT
+=================================================== */
 window.addEventListener('DOMContentLoaded', () => {
-  addAIMsg(`नमस्ते ${patientName} जी! मैं आपकी देखभाल के लिए यहाँ हूँ।`, `Hello ${patientName}! I am here to take care of you today.`);
+  addAIMsg(
+    `ନମସ୍କାର ${patientName} ଜୀ! ମୁଁ ଆଜି ଆପଣଙ୍କ ଯତ୍ନ ନେବାକୁ ଏଠି ଅଛି। ଆପଣ ମୋ ସହ ଓଡ଼ିଆ ଭାଷାରେ କଥା ହୁଅନ୍ତୁ।`,
+    `Hello ${patientName}! I am here to take care of you today. You can speak or type in Odia.`
+  );
   renderReminders();
 });
 
-/* ===== SOS ===== */
+/* ===================================================
+   SOS
+=================================================== */
 function triggerSOS() {
   document.getElementById('sos-overlay').classList.remove('hidden');
-  fetch('/test_alert', { method:'POST' });
-  socket.emit('sos_trigger', { patient: patientName, timestamp: new Date().toLocaleString() });
-  addAIMsg(`🚨 SOS भेजा गया! ${caregiverName} को सूचित किया जा रहा है।`, `SOS sent! ${caregiverName} has been alerted.`);
+  fetchSafe('/test_alert', { method:'POST' });
+  emitSafe('sos_trigger', { patient: patientName, timestamp: new Date().toLocaleString() });
+  addAIMsg(
+    `🚨 SOS ପଠାଯାଇଛି! ${caregiverName} ଙ୍କୁ ସୂଚନା ଦିଆଯାଉଛି।`,
+    `SOS sent! ${caregiverName} has been alerted.`
+  );
+  addAlertLog('sos', `SOS trigger — ${patientName} ଙ୍କ ଦ୍ୱାରା`);
+  showToast('🚨 SOS ପଠାଯାଇଛି!', 'error');
+  speak(`${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ସୂଚନା ଦିଆଯାଉଛି। ଶାନ୍ତ ଥାଆନ୍ତୁ।`);
 }
+
 function closeSOS() {
   document.getElementById('sos-overlay').classList.add('hidden');
-  addAIMsg('ठीक है, SOS रद्द कर दिया गया। मुझे खुशी है कि आप ठीक हैं!', 'SOS cancelled. Glad you\'re okay!');
+  addAIMsg('ଠିକ୍ ଅଛି, SOS ବାତିଲ୍ ହୋଇଗଲା। ଆପଣ ଭଲ ଅଛନ୍ତି ଜାଣି ଖୁସି ଲାଗୁଛି!', "SOS cancelled. Glad you're okay!");
+  speak('SOS ବାତିଲ୍ ହୋଇଗଲା। ଆପଣ ଭଲ ଅଛନ୍ତି ଜାଣି ଖୁସି ଲାଗୁଛି।');
 }
 
-/* ===== QUICK ACTIONS ===== */
+/* ===================================================
+   QUICK ACTIONS
+=================================================== */
 const QUICK = {
-  call: { hi:`${caregiverName} को कॉल किया जा रहा है।`,          en:`Calling ${caregiverName} for you.`, alert:true },
-  help: { hi:'मदद के लिए सूचना भेजी गई है। वे जल्द आएंगे।',       en:'Help has been requested. They\'ll be with you soon.', alert:true },
-  fine: { hi:'बहुत अच्छा! आप ठीक हैं, यह जानकर अच्छा लगा।',      en:'Wonderful! Glad to hear you\'re doing well.', alert:false }
+  call: {
+    or: `${caregiverName} ଙ୍କୁ ଫୋନ୍ କରାଯାଉଛି। ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ।`,
+    en: `Calling ${caregiverName} for you.`,
+    alert: true, type: 'call'
+  },
+  help: {
+    or: 'ସାହାଯ୍ୟ ପାଇଁ ଖବର ଦିଆଗଲା। ସେ ଶୀଘ୍ର ଆସିବେ। ଶାନ୍ତ ଥାଆନ୍ତୁ।',
+    en: "Help has been requested. They'll be with you soon.",
+    alert: true, type: 'help'
+  },
+  fine: {
+    or: 'ବହୁତ ଭଲ! ଆପଣ ଭଲ ଅଛନ୍ତି ଜାଣି ଅତ୍ୟନ୍ତ ଖୁସି ଲାଗୁଛି। ଆମେ ଆପଣଙ୍କ ନଜର ରଖୁଛୁ।',
+    en: "Wonderful! Glad to hear you're doing well.",
+    alert: false, type: 'ok'
+  }
 };
+
 function quickAction(type) {
   const r = QUICK[type];
-  addUserMsg(type==='call'?'Call Caregiver':type==='help'?'Need Help':'I\'m Fine');
-  addAIMsg(r.hi, r.en);
-  speak(r.hi);
-  if (r.alert) fetch('/test_alert', { method:'POST' });
+  addUserMsg(type === 'call' ? 'Call Caregiver' : type === 'help' ? 'Need Help' : "I'm Fine");
+  setTimeout(() => {
+    addAIMsg(r.or, r.en);
+    speak(r.or);
+    if (r.alert) {
+      fetchSafe('/test_alert', { method:'POST' });
+      addAlertLog(r.type, r.or);
+      showToast(r.or, 'warning');
+    } else {
+      showToast(r.or, 'success');
+    }
+  }, 300);
 }
 
-/* ===== HINDI VOICE INTERACTION ENGINE ===== */
-let recognition = null;
-let isListening = false;
-
-// Extended Hindi response dictionary — contextual & natural
+/* ===================================================
+   ODIA VOICE RESPONSE DICTIONARY
+=================================================== */
 const VOICE_RESPONSES = {
-  // Help / Emergency
-  'मदद':          { hi:`${caregiverName} को तुरंत सूचित किया जा रहा है। शांत रहें, मदद आ रही है।`, en:'Alerting caregiver immediately. Help is on the way.', alert:true },
-  'मदद चाहिए':   { hi:`${caregiverName} को तुरंत सूचित किया जा रहा है। शांत रहें, मदद आ रही है।`, en:'Alerting caregiver immediately. Help is on the way.', alert:true },
-  'बचाओ':         { hi:`आपकी मदद के लिए ${caregiverName} को अभी बुलाया जा रहा है।`,                 en:'Calling your caregiver right now!', alert:true },
-  'emergency':    { hi:`आपातकाल की सूचना मिली। ${caregiverName} को तुरंत बुलाया जा रहा है।`,        en:'Emergency detected. Caregiver alerted.', alert:true },
-
-  // Pain
-  'दर्द':         { hi:`दर्द की सूचना मिली। ${caregiverName} को तुरंत सूचित किया जा रहा है।`,      en:'Pain reported. Caregiver has been notified.', alert:true },
-  'दर्द हो रहा': { hi:`दर्द की सूचना मिली। ${caregiverName} को तुरंत सूचित किया जा रहा है।`,       en:'Pain reported. Caregiver alerted.', alert:true },
-  'चोट':          { hi:`चोट की सूचना मिली। कृपया हिलें नहीं। ${caregiverName} आ रहे हैं।`,           en:'Injury reported. Please stay still. Caregiver coming.', alert:true },
-
-  // Water / food
-  'पानी':         { hi:'ठीक है, पानी लाया जाएगा। थोड़ी देर प्रतीक्षा करें।',                         en:'Water will be brought to you shortly.', alert:false },
-  'पानी चाहिए':  { hi:'ठीक है, पानी लाया जाएगा। थोड़ी देर प्रतीक्षा करें।',                          en:'Water will be brought to you.', alert:false },
-  'प्यास':        { hi:'आपको पानी चाहिए। बस एक पल रुकिए।',                                            en:'Water is being arranged for you.', alert:false },
-  'खाना':         { hi:'खाने का समय हो गया है। खाना तैयार किया जा रहा है।',                           en:'Meal time! Food is being prepared.', alert:false },
-  'भूख':          { hi:'आपको भूख लगी है। खाने की व्यवस्था की जा रही है।',                             en:'You\'re hungry. Arranging food for you.', alert:false },
-
-  // Medicine
-  'दवाई':         { hi:'दवाई का समय याद दिला दिया गया। देखभालकर्ता को सूचित किया गया है।',          en:'Medicine reminder noted. Caregiver informed.', alert:false },
-  'दवा':          { hi:'दवाई का समय याद दिला दिया गया।',                                               en:'Medicine reminder noted.', alert:false },
-  'गोली':         { hi:'दवाई की गोली लेने का समय हो गया है।',                                          en:'Time to take your medicine tablet.', alert:false },
-
-  // Bathroom
-  'बाथरूम':      { hi:'बाथरूम जाते समय सावधान रहें। किसी सहारे का उपयोग करें।',                     en:'Please be careful going to the bathroom. Use support.', alert:false },
-  'टॉयलेट':      { hi:'बाथरूम जाते समय सावधान रहें।',                                                  en:'Be careful going to the bathroom.', alert:false },
-
-  // Temperature / comfort
-  'ठंड':          { hi:'आपको ठंड लग रही है। एक कंबल लाया जाएगा।',                                    en:'You\'re feeling cold. A blanket will be brought.', alert:false },
-  'गर्मी':        { hi:'आपको गर्मी लग रही है। पंखा चालू किया जा रहा है।',                             en:'Feeling hot. Fan being switched on.', alert:false },
-
-  // Sleep
-  'नींद':         { hi:'आराम करना बहुत ज़रूरी है। आप सो जाइए, हम निगरानी करते रहेंगे।',              en:'Rest is important. Go ahead and sleep, we\'ll keep watch.', alert:false },
-  'थकान':        { hi:'थकान महसूस हो रही है तो आराम करें। हम यहाँ हैं।',                             en:'You\'re tired. Please rest. We\'re here.', alert:false },
-  'थका':         { hi:'थकान महसूस हो रही है तो आराम करें।',                                            en:'Please rest if you\'re tired.', alert:false },
-
-  // Fine / OK
-  'ठीक हूँ':     { hi:'बहुत अच्छा! आप ठीक हैं यह जानकर बहुत खुशी हुई।',                             en:'Wonderful! So glad to hear you\'re well.', alert:false },
-  'ठीक':         { hi:'बहुत अच्छा! हम आपकी निगरानी करते रहेंगे।',                                    en:'Great! We\'ll keep monitoring you.', alert:false },
-  'अच्छा':       { hi:'बहुत अच्छा! सब कुछ ठीक है जानकर खुशी हुई।',                                   en:'Great to hear everything is fine!', alert:false },
-
-  // Greeting
-  'नमस्ते':      { hi:`नमस्ते ${patientName} जी! मैं Serene हूँ, आपका AI साथी। आप कैसे हैं?`,        en:`Hello ${patientName}! I\'m Serene, your AI companion.`, alert:false },
-  'हैलो':        { hi:`नमस्ते ${patientName} जी! मैं यहाँ हूँ। बताइए, क्या सेवा करूँ?`,              en:'Hello! I\'m here. How can I help you?', alert:false },
-
-  // Caregiver / call
-  'फोन':         { hi:`${caregiverName} को फोन किया जा रहा है।`,                                       en:`Calling ${caregiverName} for you.`, alert:true },
-  'बुलाओ':       { hi:`${caregiverName} को अभी बुलाया जा रहा है।`,                                     en:`Calling ${caregiverName} right now.`, alert:true },
-  'sarah':       { hi:`Sarah को अभी सूचित किया जा रहा है।`,                                            en:'Alerting Sarah now.', alert:true },
-
-  // Default
-  'default':     { hi:'आपकी बात सुनी गई। मैं हमेशा आपकी मदद के लिए यहाँ हूँ।',                      en:'I heard you. I\'m always here to help.', alert:false }
+  'ସାହାଯ୍ୟ':        { or:`${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ଜଣାଯାଉଛି। ଶାନ୍ତ ଥାଆନ୍ତୁ, ସାହାଯ୍ୟ ଆସୁଛି।`, en:'Alerting caregiver immediately. Help is on the way.', alert:true },
+  'ସାହାଯ୍ୟ ଦରକାର':  { or:`${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ଜଣାଯାଉଛି। ଶାନ୍ତ ଥାଆନ୍ତୁ।`, en:'Alerting caregiver immediately.', alert:true },
+  'ବଞ୍ଚାଅ':          { or:`ଆପଣଙ୍କ ସାହାଯ୍ୟ ପାଇଁ ${caregiverName} ଙ୍କୁ ଏବେ ଡ଼ାକ ଦିଆଯାଉଛି।`, en:'Calling your caregiver right now!', alert:true },
+  'ଯନ୍ତ୍ରଣା':        { or:`ଯନ୍ତ୍ରଣା ଜଣାଗଲା। ${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ସୂଚନା ଦିଆଯାଉଛି।`, en:'Pain reported. Caregiver has been notified.', alert:true },
+  'ଦରଦ':             { or:`ଯନ୍ତ୍ରଣା ଜଣାଗଲା। ${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ସୂଚନା ଦିଆଯାଉଛି।`, en:'Pain reported. Caregiver alerted.', alert:true },
+  'ଆଘାତ':            { or:`ଆଘାତ ଜଣାଗଲା। ଦୟାକରି ଚଳନ୍ତୁ ନାହିଁ। ${caregiverName} ଆସୁଛନ୍ତି।`, en:'Injury reported. Please stay still. Caregiver coming.', alert:true },
+  'ପଡ଼ିଗଲି':          { or:`ଆପଣ ପଡ଼ିଯାଇଛନ୍ତି। ${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ଜଣାଯାଉଛି। ଚଳନ୍ତୁ ନାହିଁ।`, en:'You have fallen. Caregiver alerted immediately. Please stay still.', alert:true },
+  'ପଡ଼ିଗଲ':           { or:`ଆପଣ ପଡ଼ିଯାଇଛନ୍ତି। ${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ଜଣାଯାଉଛି।`, en:'Fall detected. Caregiver alerted immediately.', alert:true },
+  'ପାଣି':            { or:'ଠିକ୍ ଅଛି, ପାଣି ଆଣାଯିବ। ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ।', en:'Water will be brought to you shortly.', alert:false },
+  'ପାଣି ଦରକାର':     { or:'ଠିକ୍ ଅଛି, ପାଣି ଆଣାଯିବ। ଟିକେ ଅପେକ୍ଷା କରନ୍ତୁ।', en:'Water will be brought to you.', alert:false },
+  'ତୃଷ୍ଣା':           { or:'ଆପଣଙ୍କ ପାଇଁ ପାଣି ଲଗାଯାଉଛି।', en:'Water is being arranged for you.', alert:false },
+  'ଖାଇବା':           { or:'ଖାଇବାର ସମୟ ହୋଇଗଲା। ଖାଦ୍ୟ ପ୍ରସ୍ତୁତ ହେଉଛି।', en:'Meal time! Food is being prepared.', alert:false },
+  'ଭୋକ':             { or:'ଆପଣଙ୍କ ଭୋକ ଲାଗିଛି। ଖାଦ୍ୟ ବ୍ୟବସ୍ଥା କରାଯାଉଛି।', en:"You're hungry. Arranging food for you.", alert:false },
+  'ଔଷଧ':             { or:'ଔଷଧ ସମୟ ମନେ ପଡ଼ିଗଲା। ଯତ୍ନ ନେଉଥିବା ବ୍ୟକ୍ତିଙ୍କୁ ସୂଚିତ ହୋଇଛି।', en:'Medicine reminder noted. Caregiver informed.', alert:false },
+  'ଦବା':             { or:'ଔଷଧ ସମୟ ମନେ ପଡ଼ିଗଲା।', en:'Medicine reminder noted.', alert:false },
+  'ଗୋଳି':            { or:'ଔଷଧ ଖାଇବାର ସମୟ ହୋଇଗଲା।', en:'Time to take your medicine tablet.', alert:false },
+  'ଶୌଚାଳୟ':          { or:'ଶୌଚାଳୟ ଯିବାବେଳେ ସାବଧାନ ଥିଅନ୍ତୁ। ସହାୟ ନିଅନ୍ତୁ।', en:'Please be careful going to the bathroom. Use support.', alert:false },
+  'ଟଏଲେଟ':           { or:'ଶୌଚାଳୟ ଯିବାବେଳେ ସାବଧାନ ଥିଅନ୍ତୁ।', en:'Be careful going to the bathroom.', alert:false },
+  'ଥଣ୍ଡା':            { or:'ଆପଣଙ୍କ ଥଣ୍ଡା ଲାଗୁଛି। ଗୋଟେ ଚାଦର ଆଣାଯିବ।', en:"You're feeling cold. A blanket will be brought.", alert:false },
+  'ଗରମ':             { or:'ଆପଣଙ୍କ ଗରମ ଲାଗୁଛି। ପଙ୍ଖା ଚାଲୁ ହୋଇଯିବ।', en:'Feeling hot. Fan being switched on.', alert:false },
+  'ନିଦ':             { or:'ବିଶ୍ରାମ ନେବା ଦରକାର। ଶୁଅନ୍ତୁ, ଆମେ ନଜର ରଖିବୁ।', en:"Rest is important. Go ahead and sleep, we'll keep watch.", alert:false },
+  'ଥକ':              { or:'ଥକ ଲାଗୁଥିଲେ ବିଶ୍ରାମ ନିଅନ୍ତୁ। ଆମେ ଏଠି ଅଛୁ।', en:"You're tired. Please rest. We're here.", alert:false },
+  'ଥକାଣ':            { or:'ଥକ ଲାଗୁଥିଲେ ବିଶ୍ରାମ ନିଅନ୍ତୁ।', en:"You're tired. Please rest.", alert:false },
+  'ଭଲ ଅଛି':          { or:'ବହୁତ ଭଲ! ଆପଣ ଭଲ ଅଛନ୍ତି ଜାଣି ଅତ୍ୟନ୍ତ ଖୁସି ଲାଗୁଛି।', en:"Wonderful! So glad to hear you're well.", alert:false },
+  'ଭଲ':              { or:'ବହୁତ ଭଲ! ଆମେ ଆପଣଙ୍କ ଉପରେ ନଜର ରଖୁଥିବୁ।', en:"Great! We'll keep monitoring you.", alert:false },
+  'ଆରାମ':            { or:'ବହୁତ ଭଲ! ସବୁ ଠିକ ଅଛି ଜାଣି ଖୁସି ଲାଗିଲା।', en:'Great to hear everything is fine!', alert:false },
+  'ନମସ୍କାର':         { or:`ନମସ୍କାର ${patientName} ଜୀ! ମୁଁ Serene, ଆପଣଙ୍କ AI ସାଥୀ। ଆପଣ କେମିତି ଅଛନ୍ତି?`, en:`Hello ${patientName}! I'm Serene, your AI companion.`, alert:false },
+  'ହ୍ୟାଲୋ':           { or:`ନମସ୍କାର ${patientName} ଜୀ! ମୁଁ ଏଠି ଅଛି। କ'ଣ ସେବା କରିବି?`, en:"Hello! I'm here. How can I help you?", alert:false },
+  'ଫୋନ':             { or:`${caregiverName} ଙ୍କୁ ଫୋନ କରାଯାଉଛି।`, en:`Calling ${caregiverName} for you.`, alert:true },
+  'ଡ଼ାକ':             { or:`${caregiverName} ଙ୍କୁ ଏବେ ଡ଼ାକ ଦିଆଯାଉଛି।`, en:`Calling ${caregiverName} right now.`, alert:true },
+  'ବୁଲାଅ':            { or:`${caregiverName} ଙ୍କୁ ଏବେ ଡ଼ାକ ଦିଆଯାଉଛି।`, en:`Calling ${caregiverName} right now.`, alert:true },
+  'hello':           { or:`ନମସ୍କାର ${patientName} ଜୀ! ଆଜି ଆପଣ କେମିତି ଅଛନ୍ତି?`, en:`Hello ${patientName}! How are you feeling today?`, alert:false },
+  'default':         { or:'ଆପଣଙ୍କ କଥା ଶୁଣାଗଲା। ମୁଁ ସର୍ବଦା ଆପଣଙ୍କ ସାହାଯ୍ୟ ପାଇଁ ଏଠି ଅଛି।', en:"I heard you. I'm always here to help.", alert:false }
 };
 
 function matchResponse(transcript) {
-  const t = transcript.trim().toLowerCase();
-  // exact key match first
+  const t = transcript.trim();
   for (const [key, val] of Object.entries(VOICE_RESPONSES)) {
     if (key === 'default') continue;
     if (t.includes(key)) return val;
   }
+  // also try lowercase english fallback
+  const tl = t.toLowerCase();
+  if (tl.includes('help') || tl.includes('emergency')) return VOICE_RESPONSES['ସାହାଯ୍ୟ'];
+  if (tl.includes('water')) return VOICE_RESPONSES['ପାଣି'];
+  if (tl.includes('medicine') || tl.includes('pill')) return VOICE_RESPONSES['ଔଷଧ'];
+  if (tl.includes('pain') || tl.includes('hurt')) return VOICE_RESPONSES['ଯନ୍ତ୍ରଣା'];
+  if (tl.includes('fine') || tl.includes('ok') || tl.includes('good')) return VOICE_RESPONSES['ଭଲ ଅଛି'];
+  if (tl.includes('fall') || tl.includes('fell')) return VOICE_RESPONSES['ପଡ଼ିଗଲି'];
+  if (tl.includes('call') || tl.includes('phone')) return VOICE_RESPONSES['ଫୋନ'];
   return VOICE_RESPONSES['default'];
 }
 
+/* ===================================================
+   STT STATUS
+=================================================== */
 function setSttStatus(state) {
-  const dot = document.getElementById('stt-dot');
-  const lbl = document.getElementById('stt-lbl');
+  const dot  = document.getElementById('stt-dot');
+  const lbl  = document.getElementById('stt-lbl');
   const icon = document.getElementById('mic-main-icon');
   const btn  = document.getElementById('mic-main-btn');
-  const r1 = document.getElementById('ring1');
-  const r2 = document.getElementById('ring2');
+  const r1   = document.getElementById('ring1');
+  const r2   = document.getElementById('ring2');
+  const micChatIcon = document.getElementById('mic-icon');
   if (state === 'listening') {
     dot.style.background = '#a78bfa'; lbl.textContent = 'Listening…'; lbl.style.color = '#605890';
     icon.textContent = 'stop';
-    btn.style.background = 'linear-gradient(135deg, #605890, #a78bfa)';
+    btn.classList.add('mic-active');
     r1.style.borderColor = 'rgba(167,139,250,.4)';
     r2.style.borderColor = 'rgba(167,139,250,.6)';
-    document.getElementById('v-hint-hi').textContent = 'सुन रहे हैं… बोलें';
+    document.getElementById('v-hint-or').textContent = 'ଶୁଣୁଛୁ… ବୋଲନ୍ତୁ';
     document.getElementById('v-hint-en').textContent = 'Listening… speak now';
+    if (micChatIcon) micChatIcon.textContent = 'stop';
   } else if (state === 'speaking') {
     dot.style.background = '#f59e0b'; lbl.textContent = 'Speaking…'; lbl.style.color = '#b45309';
     icon.textContent = 'volume_up';
-    btn.style.background = 'linear-gradient(135deg, #006978, #91eafd)';
+    btn.classList.remove('mic-active');
     r1.style.borderColor = 'rgba(0,105,120,.3)';
     r2.style.borderColor = 'rgba(0,105,120,.5)';
-    document.getElementById('v-hint-hi').textContent = 'Serene बोल रहा है…';
+    document.getElementById('v-hint-or').textContent = 'Serene ବୋଲୁଛି…';
     document.getElementById('v-hint-en').textContent = 'Serene is speaking…';
+    if (micChatIcon) micChatIcon.textContent = 'volume_up';
   } else {
     dot.style.background = '#22c55e'; lbl.textContent = 'Ready'; lbl.style.color = '#15803d';
     icon.textContent = 'mic';
-    btn.style.background = '';
+    btn.classList.remove('mic-active');
     r1.style.borderColor = '';
     r2.style.borderColor = '';
-    document.getElementById('v-hint-hi').textContent = 'बोलने के लिए दबाएँ';
-    document.getElementById('v-hint-en').textContent = 'Tap to speak in Hindi';
+    document.getElementById('v-hint-or').textContent = 'କଥା କହିବାକୁ ଦବାନ୍ତୁ';
+    document.getElementById('v-hint-en').textContent = 'Tap to speak in Odia';
+    if (micChatIcon) micChatIcon.textContent = 'mic';
   }
 }
 
+/* ===================================================
+   SPEECH RECOGNITION
+=================================================== */
+let recognition = null;
+let isListening  = false;
+
 function toggleListening() {
-  if (isListening) {
-    stopListening();
-  } else {
-    startListening();
-  }
+  if (isListening) stopListening();
+  else startListening();
 }
 
 function startListening() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    // Fallback if browser doesn't support STT — still works via text input
-    addAIMsg('आपका ब्राउज़र आवाज़ पहचान का समर्थन नहीं करता।', 'Your browser does not support voice recognition. Please type instead.');
+    addAIMsg(
+      'ଆପଣଙ୍କ ବ୍ରାଉଜର୍ ଭଏସ୍ ପରିଚୟ ସମର୍ଥନ କରେ ନାହିଁ। ଦୟାକରି ଟାଇପ୍ କରନ୍ତୁ।',
+      'Your browser does not support voice recognition. Please type instead.'
+    );
+    showToast('ଭଏସ ଉପଲବ୍ଧ ନାହିଁ। ଟାଇପ ବ୍ୟବହାର କରନ୍ତୁ।', 'info');
     return;
   }
 
   recognition = new SpeechRecognition();
-  recognition.lang = 'hi-IN';          // Hindi India
-  recognition.continuous = false;
-  recognition.interimResults = true;   // show partial results live
+  recognition.lang           = 'or-IN';
+  recognition.continuous     = false;
+  recognition.interimResults = true;
   recognition.maxAlternatives = 3;
 
   isListening = true;
@@ -538,16 +618,20 @@ function startListening() {
 
   recognition.onerror = (e) => {
     console.warn('STT error:', e.error);
+    if (e.error === 'language-not-supported') {
+      recognition.lang = 'en-IN';
+      addAIMsg(
+        'ଓଡ଼ିଆ ଭଏସ୍ ଆପଣଙ୍କ ବ୍ରାଉଜରରେ ନାହିଁ। ଇଂରାଜୀ ମୋଡ୍ ଚାଲୁ।',
+        'Odia voice not available. Using English fallback. Type in Odia for best experience.'
+      );
+    }
     if (e.error === 'no-speech') {
-      document.getElementById('transcript-live').textContent = 'कोई आवाज़ नहीं सुनी। फिर कोशिश करें।';
+      document.getElementById('transcript-live').textContent = 'କୌଣସି ଆୱାଜ ଶୁଣାଗଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
     }
     stopListening();
   };
 
-  recognition.onend = () => {
-    if (isListening) stopListening();
-  };
-
+  recognition.onend = () => { if (isListening) stopListening(); };
   recognition.start();
 }
 
@@ -561,164 +645,303 @@ function stopListening() {
 function handleFinalTranscript(transcript) {
   stopListening();
   document.getElementById('transcript-live').textContent = transcript;
-
-  // Add to chat thread as user message
   addUserMsg(transcript);
 
-  // Match response
-  const resp = matchResponse(transcript);
-
-  // Show in voice panel
-  const respBox = document.getElementById('response-box');
+  const resp     = matchResponse(transcript);
+  const respBox  = document.getElementById('response-box');
   const respWave = document.getElementById('resp-wave');
+
   respBox.classList.remove('hidden');
-  document.getElementById('response-hi').textContent = resp.hi;
+  document.getElementById('response-or').textContent = resp.or;
   document.getElementById('response-en').textContent = resp.en || '';
   respWave.classList.remove('hidden'); respWave.classList.add('flex');
 
   setSttStatus('speaking');
   setAI('speaking');
 
-  // Add to chat thread as AI message
   setTimeout(() => {
-    addAIMsg(resp.hi, resp.en);
-    speak(resp.hi, () => {
+    addAIMsg(resp.or, resp.en);
+    speak(resp.or, () => {
       setSttStatus('ready');
       setAI('ready');
       respWave.classList.add('hidden'); respWave.classList.remove('flex');
     });
-    if (resp.alert) fetch('/test_alert', { method:'POST' });
+    if (resp.alert) {
+      fetchSafe('/test_alert', { method:'POST' });
+      addAlertLog('voice', transcript + ' → ' + resp.or);
+      showToast(resp.or, 'warning');
+    }
   }, 300);
 }
 
-/* ===== TRIGGER VOICE (also used by mic-btn in chat) ===== */
-function triggerVoice() {
-  toggleListening();
-}
+function triggerVoice() { toggleListening(); }
 
-/* ===== CHAT ===== */
-const HINDI_R = {
-  'मदद चाहिए':      { hi:`${caregiverName} को तुरंत सूचित किया जा रहा है।`,     en:'Alerting your caregiver immediately.', alert:true },
-  'पानी चाहिए':     { hi:'ठीक है, पानी लाया जाएगा।',                               en:'Water will be arranged for you.', alert:false },
-  'दवाई':           { hi:'दवाई याद दिलाई गई।',                                     en:'Medicine reminder noted.', alert:true },
-  'दर्द हो रहा है': { hi:`दर्द की सूचना मिली। ${caregiverName} को बुलाया जा रहा है।`, en:'Pain reported. Caregiver called.', alert:true },
-  'ठीक हूँ':         { hi:'बहुत अच्छा! हम आपकी निगरानी कर रहे हैं।',               en:'Glad to hear that!', alert:false },
-  'default':        { hi:'आपकी बात सुनी गई। मैं यहाँ हूँ।',                         en:'I heard you. I\'m here to help.', alert:false }
+/* ===================================================
+   CHAT SYSTEM
+=================================================== */
+const ODIA_R = {
+  'ସାହାଯ୍ୟ ଦରକାର':  { or:`${caregiverName} ଙ୍କୁ ତୁରନ୍ତ ଜଣାଯାଉଛି।`, en:'Alerting your caregiver immediately.', alert:true },
+  'ପାଣି ଦରକାର':     { or:'ଠିକ୍ ଅଛି, ପାଣି ଆଣାଯିବ।', en:'Water will be arranged for you.', alert:false },
+  'ଔଷଧ':            { or:'ଔଷଧ ସମୟ ମନେ ପଡ଼ିଗଲା।', en:'Medicine reminder noted.', alert:false },
+  'ଯନ୍ତ୍ରଣା ହେଉଛି': { or:`ଯନ୍ତ୍ରଣା ଜଣାଗଲା। ${caregiverName} ଙ୍କୁ ଡ଼ାକ ଦିଆଯାଉଛି।`, en:'Pain reported. Caregiver called.', alert:true },
+  'ଭଲ ଅଛି':         { or:'ବହୁତ ଭଲ! ଆମେ ଆପଣଙ୍କ ନଜର ରଖୁଛୁ।', en:'Glad to hear that!', alert:false },
+  'default':         { or:'ଆପଣଙ୍କ କଥା ଶୁଣାଗଲା। ମୁଁ ଏଠି ଅଛି।', en:"I heard you. I'm here to help.", alert:false }
 };
 
 function doCmd(cmd) {
   addUserMsg(cmd);
-  const r = HINDI_R[cmd] || HINDI_R['default'];
-  setTimeout(() => { addAIMsg(r.hi, r.en); speak(r.hi); if(r.alert) fetch('/test_alert',{method:'POST'}); }, 400);
+  let resp = ODIA_R[cmd] || ODIA_R['default'];
+  // try broader match
+  if (!ODIA_R[cmd]) {
+    const vr = matchResponse(cmd);
+    if (vr !== VOICE_RESPONSES['default']) resp = { or: vr.or, en: vr.en, alert: vr.alert };
+  }
+  setTimeout(() => {
+    addAIMsg(resp.or, resp.en);
+    speak(resp.or);
+    if (resp.alert) {
+      fetchSafe('/test_alert', { method:'POST' });
+      addAlertLog('chat', cmd);
+      showToast(resp.or, 'warning');
+    } else {
+      showToast(resp.or, 'success');
+    }
+  }, 400);
 }
 
 function sendChat() {
   const inp = document.getElementById('chat-inp');
-  const msg = inp.value.trim(); if (!msg) return;
+  const msg = inp.value.trim();
+  if (!msg) return;
   inp.value = '';
   addUserMsg(msg);
   setAI('listening');
-  const lower = msg.toLowerCase();
-  let resp = HINDI_R['default'];
-  for (const [k,v] of Object.entries(HINDI_R)) {
-    if (k!=='default' && msg.includes(k)) { resp=v; break; }
-    if (k!=='default' && lower.includes(k.toLowerCase())) { resp=v; break; }
+
+  // Try chat dictionary first
+  let resp = null;
+  for (const [k, v] of Object.entries(ODIA_R)) {
+    if (k !== 'default' && msg.includes(k)) { resp = v; break; }
   }
-  setTimeout(() => { addAIMsg(resp.hi, resp.en); speak(resp.hi); if(resp.alert) fetch('/test_alert',{method:'POST'}); }, 600);
+  // Broader voice dictionary
+  if (!resp) {
+    const vr = matchResponse(msg);
+    resp = { or: vr.or, en: vr.en, alert: vr.alert };
+  }
+
+  setTimeout(() => {
+    addAIMsg(resp.or, resp.en);
+    speak(resp.or);
+    if (resp.alert) {
+      fetchSafe('/test_alert', { method:'POST' });
+      addAlertLog('chat', msg);
+      showToast(resp.or, 'warning');
+    }
+  }, 600);
 }
 
 function addUserMsg(msg) {
   const el = document.getElementById('chat-thread');
-  const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  const d = document.createElement('div');
+  const t  = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  const d  = document.createElement('div');
   d.className = 'flex justify-end chat-out';
   d.innerHTML = `<div class="bg-surface-container-high rounded-l-2xl rounded-br-2xl px-5 py-3 max-w-[80%]">
-    <p class="text-base text-on-surface deva">${esc(msg)}</p>
-    <p class="text-[11px] text-on-surface-variant mt-1">${patientName} • ${t}</p>
+    <p class="text-base text-on-surface oriya">${esc(msg)}</p>
+    <p class="text-[11px] text-on-surface-variant mt-1">${esc(patientName)} • ${t}</p>
   </div>`;
-  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
 }
 
-function addAIMsg(hi, en) {
+function addAIMsg(or_text, en_text) {
   const el = document.getElementById('chat-thread');
-  const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  const d = document.createElement('div');
+  const t  = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  const d  = document.createElement('div');
   d.className = 'flex items-start gap-3 max-w-[85%] chat-in';
-  d.innerHTML = `<div class="w-10 h-10 bg-primary-container/40 rounded-full flex-shrink-0 flex items-center justify-center"><span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">smart_toy</span></div>
+  d.innerHTML = `
+    <div class="w-10 h-10 bg-primary-container/40 rounded-full flex-shrink-0 flex items-center justify-center">
+      <span class="material-symbols-outlined text-primary" style="font-variation-settings:'FILL' 1;">smart_toy</span>
+    </div>
     <div class="bg-primary-container/20 rounded-r-2xl rounded-bl-2xl px-5 py-4">
-      <p class="text-base text-on-primary-container leading-relaxed deva">${esc(hi)}</p>
-      ${en?`<p class="text-sm text-on-primary-container/70 mt-1">${esc(en)}</p>`:''}
+      <p class="text-base text-on-primary-container leading-relaxed oriya">${esc(or_text)}</p>
+      ${en_text ? `<p class="text-sm text-on-primary-container/70 mt-1">${esc(en_text)}</p>` : ''}
       <p class="text-[11px] text-on-surface-variant mt-1.5">Serene • ${t}</p>
     </div>`;
-  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
   setAI('speaking');
   setTimeout(() => setAI('ready'), 3500);
 }
 
 function showCaregiverMsg(m) {
   const banner = document.getElementById('cg-msg-banner');
-  document.getElementById('cg-msg-text').textContent = m.message;
-  document.getElementById('cg-name-lbl').textContent = m.sender || caregiverName;
+  document.getElementById('cg-msg-text').textContent  = m.message;
+  document.getElementById('cg-name-lbl').textContent  = m.sender || caregiverName;
   banner.classList.remove('hidden');
-  addAIMsg(`${caregiverName} का संदेश: "${m.message}"`, `Message from ${m.sender||caregiverName}: "${m.message}"`);
-  speak(`${caregiverName} कह रहे हैं: ${m.message}`);
-  setTimeout(() => banner.classList.add('hidden'), 10000);
+  addAIMsg(
+    `${esc(m.sender || caregiverName)} ଙ୍କ ବାର୍ତ୍ତା: "${esc(m.message)}"`,
+    `Message from ${esc(m.sender || caregiverName)}: "${esc(m.message)}"`
+  );
+  speak(`${m.sender || caregiverName} କହୁଛନ୍ତି: ${m.message}`);
+  addAlertLog('message', `${m.sender || caregiverName}: ${m.message}`);
+  showToast(`📩 ${m.sender || caregiverName}: ${m.message}`, 'info');
+  setTimeout(() => banner.classList.add('hidden'), 12000);
 }
 
-/* ===== AI STATUS ===== */
+/* ===================================================
+   AI STATUS INDICATOR
+=================================================== */
 function setAI(s) {
-  const dot = document.getElementById('ai-dot'), lbl = document.getElementById('ai-lbl');
+  const dot  = document.getElementById('ai-dot');
+  const lbl  = document.getElementById('ai-lbl');
   const wave = document.getElementById('ai-wave');
-  if (s==='speaking')  { dot.style.background='#f59e0b'; lbl.textContent='Speaking…'; wave.classList.remove('hidden'); wave.classList.add('flex'); }
-  else if (s==='listening') { dot.style.background='#a78bfa'; lbl.textContent='Listening…'; }
-  else if (s==='offline')   { dot.style.background='#a83836'; lbl.textContent='Reconnecting…'; wave.classList.add('hidden'); }
-  else { dot.style.background='#22c55e'; lbl.textContent='Active & Ready'; wave.classList.add('hidden'); wave.classList.remove('flex'); }
+  if (s === 'speaking') {
+    dot.style.background = '#f59e0b'; lbl.textContent = 'Speaking…';
+    wave.classList.remove('hidden'); wave.classList.add('flex');
+  } else if (s === 'listening') {
+    dot.style.background = '#a78bfa'; lbl.textContent = 'Listening…';
+    wave.classList.add('hidden'); wave.classList.remove('flex');
+  } else if (s === 'offline') {
+    dot.style.background = '#a83836'; lbl.textContent = 'Reconnecting…';
+    wave.classList.add('hidden'); wave.classList.remove('flex');
+  } else {
+    dot.style.background = '#22c55e'; lbl.textContent = 'Active & Ready';
+    wave.classList.add('hidden'); wave.classList.remove('flex');
+  }
 }
 
-/* ===== REMINDERS ===== */
+/* ===================================================
+   REMINDERS
+=================================================== */
 const REMINDERS = [
-  { icon:'pill',         label:'Morning Vitamins',  hi:'सुबह की दवाई',  sub:'After breakfast • 8:30 AM', bg:'bg-secondary-container',    tc:'text-on-secondary-container', done:false },
-  { icon:'water_drop',   label:'Hydration Break',   hi:'पानी पिएं',     sub:'Drink 250ml water',         bg:'bg-primary-container/40',    tc:'text-on-primary-container',   done:false },
-  { icon:'directions_walk',label:'Gentle Stroll',   hi:'सुबह की सैर',   sub:'Garden area • 10:00 AM',    bg:'bg-tertiary-container/40',   tc:'text-on-tertiary-container',  done:false },
-  { icon:'video_call',   label:`Call with ${caregiverName}`, hi:`${caregiverName} से बात`, sub:'Family check-in • 6:00 PM', bg:'bg-surface-container-highest', tc:'text-on-surface-variant', done:false },
+  { icon:'pill',            label:'Morning Vitamins',         or:'ସକାଳ ଔଷଧ',              sub:'After breakfast • 8:30 AM', bg:'bg-secondary-container',     tc:'text-on-secondary-container', done:false },
+  { icon:'water_drop',      label:'Hydration Break',          or:'ପାଣି ପିଅନ୍ତୁ',           sub:'Drink 250ml water',          bg:'bg-primary-container/40',    tc:'text-on-primary-container',   done:false },
+  { icon:'directions_walk', label:'Gentle Stroll',            or:'ସକାଳ ଭ୍ରମଣ',             sub:'Garden area • 10:00 AM',    bg:'bg-tertiary-container/40',   tc:'text-on-tertiary-container',  done:false },
+  { icon:'video_call',      label:`Call with ${caregiverName}`,or:`${caregiverName} ଙ୍କ ସହ`,sub:'Family check-in • 6:00 PM', bg:'bg-surface-container-highest',tc:'text-on-surface-variant',    done:false },
 ];
+
 function renderReminders() {
   const el = document.getElementById('reminders-grid');
-  el.innerHTML = REMINDERS.map((r,i) => `
-    <div class="reminder-card ${r.bg} rounded-xl p-5 flex items-center gap-4 hover:shadow-md ${r.done?'opacity-60':''}" onclick="toggleReminder(${i})">
+  el.innerHTML = REMINDERS.map((r, i) => `
+    <div class="reminder-card ${r.bg} rounded-xl p-5 flex items-center gap-4 ${r.done ? 'opacity-60' : ''}" onclick="toggleReminder(${i})">
       <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm flex-shrink-0">
         <span class="material-symbols-outlined text-2xl ${r.tc}" style="font-variation-settings:'FILL' 1;">${r.icon}</span>
       </div>
       <div class="flex-1">
         <h3 class="font-bold text-base ${r.tc} leading-tight">${r.label}</h3>
-        <p class="text-sm deva ${r.tc}/70">${r.hi}</p>
-        <p class="text-xs ${r.tc}/60 mt-0.5">${r.sub}</p>
+        <p class="text-sm oriya ${r.tc} opacity-70">${r.or}</p>
+        <p class="text-xs ${r.tc} opacity-60 mt-0.5">${r.sub}</p>
       </div>
-      <div class="w-10 h-10 border-2 ${r.done?'bg-green-500 border-green-500':'border-current/20'} rounded-full flex items-center justify-center transition-all">
-        <span class="material-symbols-outlined text-lg ${r.done?'text-white':r.tc}">${r.done?'check':'circle'}</span>
+      <div class="w-10 h-10 border-2 ${r.done ? 'bg-green-500 border-green-500' : 'border-current opacity-20'} rounded-full flex items-center justify-center transition-all">
+        <span class="material-symbols-outlined text-lg ${r.done ? 'text-white' : r.tc}">${r.done ? 'check' : 'circle'}</span>
       </div>
     </div>`).join('');
-  const left = REMINDERS.filter(r=>!r.done).length;
-  document.getElementById('tasks-left').textContent = left + (left===1?' Task':' Tasks');
+
+  const left = REMINDERS.filter(r => !r.done).length;
+  document.getElementById('tasks-left').textContent = left + (left === 1 ? ' Task' : ' Tasks');
 }
+
 function toggleReminder(i) {
   REMINDERS[i].done = !REMINDERS[i].done;
   renderReminders();
-  if (REMINDERS[i].done) { addAIMsg(REMINDERS[i].hi + ' — हो गया! ✓', REMINDERS[i].label + ' — Done!'); speak(REMINDERS[i].hi + ' हो गया।'); }
+  if (REMINDERS[i].done) {
+    addAIMsg(REMINDERS[i].or + ' — ହୋଇଗଲା! ✓', REMINDERS[i].label + ' — Done!');
+    speak(REMINDERS[i].or + ' ହୋଇଗଲା।');
+    showToast('✅ ' + REMINDERS[i].label + ' ହୋଇଗଲା!', 'success');
+  }
 }
 
-/* ===== TTS ===== */
+/* ===================================================
+   ALERT LOG (patient-visible)
+=================================================== */
+let alertsLog = [];
+const ALERT_ICONS = { sos:'sos', call:'call', help:'waving_hand', voice:'record_voice_over', chat:'chat', message:'forum', ok:'thumb_up', general:'info' };
+const ALERT_COLORS = { sos:'text-error', call:'text-primary', help:'text-secondary', voice:'text-secondary', chat:'text-on-surface-variant', message:'text-secondary', ok:'text-green-600', general:'text-on-surface-variant' };
+
+function addAlertLog(type, message) {
+  const ts = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+  alertsLog.unshift({ type, message, ts });
+  if (alertsLog.length > 20) alertsLog.pop();
+  renderAlertLog();
+  document.getElementById('alert-count-badge').textContent = alertsLog.length;
+}
+
+function renderAlertLog() {
+  const el = document.getElementById('patient-alert-feed');
+  if (!alertsLog.length) {
+    el.innerHTML = `<div class="p-6 text-center text-on-surface-variant">
+      <span class="material-symbols-outlined text-3xl opacity-20 block mb-1">check_circle</span>
+      <p class="text-sm oriya font-medium">ସବୁ ଠିକ ଅଛି</p>
+      <p class="text-xs text-on-surface-variant mt-0.5">No alerts — everything is fine</p>
+    </div>`;
+    return;
+  }
+  el.innerHTML = alertsLog.map(a => `
+    <div class="flex items-center gap-3 px-4 py-3 slide-in">
+      <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 bg-surface-container">
+        <span class="material-symbols-outlined text-sm ${ALERT_COLORS[a.type] || 'text-on-surface-variant'}" style="font-variation-settings:'FILL' 1;">${ALERT_ICONS[a.type] || 'info'}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-medium text-on-surface oriya truncate">${esc(a.message)}</p>
+        <p class="text-[10px] text-on-surface-variant">${a.ts}</p>
+      </div>
+      <span class="text-[9px] font-black uppercase text-on-surface-variant/50">${a.type}</span>
+    </div>`).join('');
+}
+
+/* ===================================================
+   TOAST NOTIFICATIONS
+=================================================== */
+function showToast(msg, type) {
+  const configs = {
+    success: { bg:'bg-green-50 border-green-200', icon:'check_circle', color:'text-green-600' },
+    warning: { bg:'bg-amber-50 border-amber-200', icon:'warning', color:'text-amber-600' },
+    error:   { bg:'bg-error/10 border-error/20', icon:'emergency', color:'text-error' },
+    info:    { bg:'bg-primary-container/30 border-primary/20', icon:'info', color:'text-primary' },
+  };
+  const c = configs[type] || configs.info;
+  const el = document.createElement('div');
+  el.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border shadow-lg ${c.bg} toast-in`;
+  el.innerHTML = `
+    <span class="material-symbols-outlined ${c.color} text-xl flex-shrink-0 mt-0.5" style="font-variation-settings:'FILL' 1;">${c.icon}</span>
+    <p class="flex-1 text-sm font-semibold text-on-surface oriya leading-snug">${esc(msg)}</p>
+    <button onclick="this.parentElement.remove()" class="text-on-surface-variant/50 hover:text-on-surface-variant ml-1 flex-shrink-0">
+      <span class="material-symbols-outlined text-base">close</span>
+    </button>`;
+  const container = document.getElementById('toast-container');
+  container.appendChild(el);
+  setTimeout(() => { if (el.parentElement) el.remove(); }, 5000);
+}
+
+/* ===================================================
+   TTS — Odia via Web Speech API
+=================================================== */
 function speak(text, onDone) {
-  if (!('speechSynthesis' in window)) { if(onDone) onDone(); return; }
+  if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
   window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'hi-IN'; u.rate = 0.88; u.pitch = 1.05;
-  u.onend  = () => { if (onDone) onDone(); };
+  const u   = new SpeechSynthesisUtterance(text);
+  u.lang    = 'or-IN';
+  u.rate    = 0.85;
+  u.pitch   = 1.05;
+  u.onend   = () => { if (onDone) onDone(); };
   u.onerror = () => { if (onDone) onDone(); };
   window.speechSynthesis.speak(u);
 }
 
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* ===================================================
+   UTILITIES
+=================================================== */
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Handle incoming socket caregiver messages if socket is available
+if (socket) {
+  socket.on('new_alert', (a) => {
+    addAlertLog(a.type || 'general', a.message);
+  });
+}
 </script>
 </body>
 </html>
